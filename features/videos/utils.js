@@ -54,6 +54,10 @@ export function isVideoEligible(video) {
   return durationSeconds >= MIN_ELIGIBLE_DURATION_SECONDS;
 }
 
+export function isDirectPlaybackAllowed(video) {
+  return Boolean(video) && isPublicVideo(video);
+}
+
 export function formatVideoDuration(seconds) {
   if (seconds === null || seconds === undefined || Number.isNaN(seconds)) {
     return "";

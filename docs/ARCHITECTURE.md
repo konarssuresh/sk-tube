@@ -105,7 +105,9 @@ app/
 │   └── search/
 │       ├── videos/page.js
 │       ├── videos/[videoId]/page.js
-│       └── channels/page.js
+│       ├── channels/page.js
+│       ├── paste/page.js
+│       └── paste/[videoId]/page.js
 ├── api/
 │   ├── auth/
 │   │   ├── register/route.js
@@ -123,7 +125,8 @@ app/
 │       └── preferences/route.js
 │   └── search/
 │       ├── videos/route.js
-│       └── channels/route.js
+│       ├── channels/route.js
+│       └── paste/route.js
 ├── globals.css
 ├── layout.js
 ├── page.js
@@ -388,6 +391,7 @@ Use Route Handlers for authentication and data accessed by client-side React Que
 - `PATCH /api/feed/preferences`: authenticated update of the user’s saved Home filter preference. `channelIds` must be `null` or a subset of the user’s saved-channel ids. Selecting every saved channel is stored as all channels.
 - `GET /api/search/videos?q=`: authenticated public-video search (one `search.list` call per request).
 - `GET /api/search/channels?q=`: authenticated public-channel search (one `search.list` call per request).
+- `GET /api/search/paste?url=`: authenticated resolution of one pasted YouTube video URL through `videos.list`. This route does not use the shared feed eligibility filter.
 
 Route Handlers must validate parameters, authenticate the request, verify ownership whenever a saved resource is accessed, and return an explicit JSON response shape. They must not expose database documents or raw YouTube responses directly.
 
@@ -457,6 +461,17 @@ Discovery requests are protected by `requireCurrentUser()` but do not read or wr
 - Search input, result pages, and result metadata remain in browser memory only. Do not persist search history or search results in MongoDB.
 - Adding a discovered channel reuses the existing canonical-ID duplicate check and saved-channel mutation; it must not create a separate persistence path.
 
+### Paste & Play
+
+Paste & Play is a third Discover tab at `/search/paste`. It accepts one pasted public YouTube video link and does not change Home, channel feeds, video search, or Add Channel.
+
+- Accept `watch?v=`, `youtu.be/`, `/live/`, `/embed/`, `/shorts/`, and `m.youtube.com`. Ignore extra query parameters. Reject channel, playlist, search, and non-YouTube URLs before any YouTube request.
+- Parse the video ID on the server and call `videos.list` for that ID only. Never fetch the pasted URL.
+- Use a separate direct-playback check: allow a public livestream, upcoming video, Short, or normal video, including a missing duration. Reject private, deleted, and unavailable videos. Do not change `isVideoEligible`.
+- The active-livestream mapper must not require `contentDetails.duration`. Feed mapping stays strict.
+- Show one card in component state. Do not put the link or card in the page URL, MongoDB, or another store. Refreshing or leaving the tab clears it.
+- Clicking the card opens `/search/paste/[videoId]`, which reuses `YoutubePlayer` and the embedded-playback fallback. A Live label appears only when `liveBroadcastContent` is `live`.
+
 ### Eligibility filter
 
 The shared utility excludes a video when any of these are true:
@@ -469,7 +484,7 @@ A video exactly three minutes long is eligible. This is the explicit MVP short-v
 
 ### Embedded video playback
 
-Selecting a saved-channel video navigates to `/channels/[channelId]/videos/[videoId]`; that route verifies ownership of the saved channel. Selecting a discovery-search result navigates to `/search/videos/[videoId]`; that route requires an authenticated user but does not require a saved channel. Both routes resolve current video details server-side, validate eligibility and embed availability, and render the same reusable `YoutubePlayer` component.
+Selecting a saved-channel video navigates to `/channels/[channelId]/videos/[videoId]`; that route verifies ownership of the saved channel. Selecting a discovery-search result navigates to `/search/videos/[videoId]`; that route requires an authenticated user but does not require a saved channel. Selecting a Paste & Play card navigates to `/search/paste/[videoId]`; that route requires an authenticated user and uses the direct-playback check instead of feed eligibility. These routes resolve current video details server-side and render the same reusable `YoutubePlayer` component.
 
 - Use the official privacy-enhanced YouTube IFrame Player API with host `https://www.youtube-nocookie.com`.
 - Include `autoplay=1`, `enablejsapi=1`, `playsinline=1`, `rel=0`, and the application `origin` parameter; call `playVideo()` on player ready.
@@ -583,5 +598,5 @@ Do not add these without changing the PRD and this architecture:
 - Video persistence, history, favorites, watch later, playlists, or notifications.
 - Background refresh or scheduled synchronization.
 - Redis or server-side caching.
-- Arbitrary YouTube URL support.
+- Arbitrary YouTube URL support outside Paste & Play. Paste & Play accepts one public video link and does not store it.
 - Custom ordering, folders, tags, social features, or sharing.

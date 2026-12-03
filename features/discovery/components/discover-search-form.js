@@ -9,6 +9,8 @@ export function DiscoverSearchForm({
   placeholder,
   ariaLabel,
   isSearching = false,
+  submitLabel = "Search",
+  pendingLabel = "Searching…",
   className,
 }) {
   const isSubmitDisabled = isSearching || !value.trim();
@@ -30,7 +32,7 @@ export function DiscoverSearchForm({
         disabled={isSubmitDisabled}
         className="shrink-0 sm:min-w-[108px]"
       >
-        {isSearching ? "Searching…" : "Search"}
+        {isSearching ? pendingLabel : submitLabel}
       </Button>
     </form>
   );

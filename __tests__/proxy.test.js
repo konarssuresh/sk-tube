@@ -61,12 +61,15 @@ describe("proxy", () => {
     const homeResponse = await proxy(createRequest("/home"));
     const dashboardResponse = await proxy(createRequest("/dashboard"));
     const searchResponse = await proxy(createRequest("/search/videos"));
+    const pasteResponse = await proxy(createRequest("/search/paste"));
 
     expect(homeResponse.status).toBe(307);
     expect(homeResponse.headers.get("location")).toBe("http://localhost:3000/login");
     expect(dashboardResponse.status).toBe(307);
     expect(dashboardResponse.headers.get("location")).toBe("http://localhost:3000/login");
     expect(searchResponse.headers.get("location")).toBe("http://localhost:3000/login");
+    expect(pasteResponse.status).toBe(307);
+    expect(pasteResponse.headers.get("location")).toBe("http://localhost:3000/login");
   });
 
   it("redirects authenticated users away from login and register", async () => {

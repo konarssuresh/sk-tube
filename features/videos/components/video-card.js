@@ -18,6 +18,7 @@ export function VideoCard({
   channelTitle,
   playbackHref,
   showNewBadge = false,
+  showLiveBadge = false,
   className,
 }) {
   const durationLabel = formatVideoDuration(
@@ -35,6 +36,7 @@ export function VideoCard({
   return (
     <Link
       href={href}
+      aria-label={video.title}
       className={cn("group block text-inherit no-underline", className)}
     >
       <motion.article
@@ -54,6 +56,11 @@ export function VideoCard({
           {showNewBadge ? (
             <span className="absolute left-2 top-2">
               <NewBadge />
+            </span>
+          ) : null}
+          {showLiveBadge ? (
+            <span className="absolute left-2 top-2 rounded-[5px] bg-red-600 px-1.5 py-0.5 text-[11px] font-extrabold tracking-[0.04em] text-white uppercase">
+              Live
             </span>
           ) : null}
           {durationLabel ? (

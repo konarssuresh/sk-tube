@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatPublishedDate,
   formatVideoDuration,
+  isDirectPlaybackAllowed,
   isVideoEligible,
   parseIso8601Duration,
 } from "@/features/videos/utils";
@@ -106,6 +107,53 @@ describe("isVideoEligible", () => {
     ).toBe(false);
 
     expect(isVideoEligible(null)).toBe(false);
+  });
+});
+
+describe("isDirectPlaybackAllowed", () => {
+  it("allows public livestreams, shorts, and videos without a duration", () => {
+    expect(
+      isDirectPlaybackAllowed(
+        createVideo({
+          snippet: { liveBroadcastContent: "live" },
+          contentDetails: {},
+        }),
+      ),
+    ).toBe(true);
+
+    expect(
+      isDirectPlaybackAllowed(
+        createVideo({
+          snippet: { liveBroadcastContent: "upcoming" },
+        }),
+      ),
+    ).toBe(true);
+
+    expect(
+      isDirectPlaybackAllowed(
+        createVideo({
+          contentDetails: { duration: "PT30S" },
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("rejects private, missing, and non-public videos", () => {
+    expect(
+      isDirectPlaybackAllowed(
+        createVideo({
+          status: { privacyStatus: "private" },
+        }),
+      ),
+    ).toBe(false);
+    expect(isDirectPlaybackAllowed(null)).toBe(false);
+    expect(
+      isDirectPlaybackAllowed(
+        createVideo({
+          status: { privacyStatus: "unlisted" },
+        }),
+      ),
+    ).toBe(false);
   });
 });
 

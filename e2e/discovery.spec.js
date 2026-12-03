@@ -99,10 +99,43 @@ test.describe("discovery search", () => {
       page.getByRole("heading", { name: "Find videos worth watching." }),
     ).toBeVisible();
 
-    await page.getByRole("link", { name: "Channels" }).click();
+    await page.getByRole("link", { name: "Channels", exact: true }).click();
     await page.waitForURL("**/search/channels");
     await expect(
       page.getByRole("heading", { name: "Find your next creator." }),
     ).toBeVisible();
+
+    await page.getByRole("link", { name: "Paste & Play" }).click();
+    await page.waitForURL("**/search/paste");
+    await expect(
+      page.getByRole("heading", { name: "Paste and play." }),
+    ).toBeVisible();
+  });
+
+  test("plays a pasted livestream without adding it to search", async ({ page }) => {
+    await registerViaApi(page);
+
+    const searchPlayback = await page.goto("/search/videos/paste-live1");
+    expect(searchPlayback?.status()).toBe(404);
+
+    await page.goto("/search/paste");
+    await page
+      .getByLabel("Paste a YouTube link")
+      .fill("https://www.youtube.com/watch?v=paste-live1&t=12");
+    await page.getByRole("button", { name: "Show" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "Paste live fixture" }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Live", { exact: true })).toBeVisible();
+
+    await page.getByRole("link", { name: "Paste live fixture" }).click();
+    await page.waitForURL("**/search/paste/paste-live1");
+
+    await expect(
+      page.locator('iframe[src*="youtube-nocookie.com/embed/paste-live1"]'),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Open on YouTube" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "← Back to Paste & Play" })).toBeVisible();
   });
 });

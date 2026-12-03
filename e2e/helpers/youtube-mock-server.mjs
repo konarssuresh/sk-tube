@@ -16,6 +16,7 @@ const SEARCH_PAGE_ONE_IDS = Array.from(
   (_, index) => `e2e-search-${index}`,
 );
 const INELIGIBLE_SEARCH_VIDEO_ID = "e2e-search-short";
+const PASTE_LIVE_VIDEO_ID = "paste-live1";
 
 function sendJson(response, body) {
   response.writeHead(200, { "content-type": "application/json" });
@@ -51,6 +52,28 @@ function channelItem(id = CHANNEL_ID, title = "Fireship", handle = "@Fireship") 
 
 function videoItem(id) {
   const isShort = id === INELIGIBLE_SEARCH_VIDEO_ID;
+  const isPasteLive = id === PASTE_LIVE_VIDEO_ID;
+
+  if (isPasteLive) {
+    return {
+      id,
+      snippet: {
+        title: "Paste live fixture",
+        publishedAt: "2026-01-01T00:00:00.000Z",
+        channelId: DISCOVERY_CHANNEL_ID,
+        channelTitle: "Frontend Masters",
+        liveBroadcastContent: "live",
+        thumbnails: {
+          high: { url: THUMBNAIL_URL },
+        },
+      },
+      contentDetails: {},
+      status: {
+        privacyStatus: "public",
+        embeddable: true,
+      },
+    };
+  }
 
   return {
     id,

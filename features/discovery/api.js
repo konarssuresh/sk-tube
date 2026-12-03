@@ -20,6 +20,12 @@ export async function fetchSearchVideos(query) {
   return getJson(`/api/search/videos?${searchParams.toString()}`);
 }
 
+export async function fetchPastedVideo(url) {
+  const searchParams = new URLSearchParams({ url });
+
+  return getJson(`/api/search/paste?${searchParams.toString()}`);
+}
+
 export async function fetchSearchChannels(query) {
   const searchParams = new URLSearchParams({ q: query });
 

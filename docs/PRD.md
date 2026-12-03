@@ -24,7 +24,7 @@ SKTube will not include:
 - Favorites, playlists, watch later, subscriptions, or notifications.
 - Channel categories, tags, folders, or custom ordering.
 - Shared libraries or social features.
-- Support for arbitrary YouTube URLs, video URLs, playlists, or search-result URLs.
+- Support for arbitrary YouTube URLs outside Paste & Play. Playlists, channel URLs, and search URLs stay unsupported. Paste & Play accepts one public video link and does not save it.
 - Importing channels from a YouTube account.
 
 ## 4. Personas
@@ -52,6 +52,7 @@ A user who has previously created an email/password account and may later choose
 - As a user, I can browse a channel’s latest eligible videos with infinite scrolling.
 - As a user, I can watch an eligible video in SKTube using the official YouTube embedded player.
 - As a user, I can open a video on YouTube when embedded playback is unavailable or I prefer YouTube.
+- As a user, I can paste a YouTube link on the Paste & Play tab and play that livestream, Short, or full video without adding it to my channel library or the other feeds.
 
 ## 6. User Flows
 
@@ -160,6 +161,16 @@ A user who has previously created an email/password account and may later choose
 - Provide an “Open on YouTube” link as a visible fallback and secondary action.
 - If a video is not embeddable or playback is blocked by YouTube, show a clear explanation and the fallback link.
 
+### Paste & Play
+
+- Add a protected Discover tab beside Video Search and Channel Search.
+- Accept one pasted public YouTube link: a livestream, a Short, or a normal video. Supported shapes are `watch?v=`, `youtu.be`, `/live/`, `/embed/`, `/shorts/`, and the mobile host.
+- Reject channel URLs, playlist URLs, search URLs, and non-YouTube URLs before calling YouTube.
+- Show one card with thumbnail, title, channel name, and a Live label when the video is live. Clicking the card opens the existing embedded player.
+- Do not show that video on Home, channel pages, or video search. Those surfaces keep the existing eligibility rules.
+- Do not save the pasted link or the card. Leaving the tab or refreshing clears it.
+- If YouTube blocks embedding, show the existing unavailable state and “Open on YouTube” link.
+
 ## 8. Data Requirements
 
 ### Stored in MongoDB
@@ -197,7 +208,8 @@ A user who has previously created an email/password account and may later choose
 - Use YouTube data to retrieve the latest videos for a selected channel.
 - Use YouTube pagination tokens to fetch subsequent pages.
 - Request up to 50 videos per page.
-- Apply eligibility filtering so Shorts, live streams, and unavailable videos are not shown.
+- Apply eligibility filtering so Shorts, live streams, and unavailable videos are not shown on Home, channel pages, or video search.
+- Paste & Play resolves one pasted video with `videos.list` and a separate public-video check. It may play a livestream, a Short, or a video with no duration. It does not use `search.list`.
 - Retrieve and expose a video’s embed eligibility so SKTube can handle videos that YouTube will not play in an embedded player.
 - If a channel or video is no longer available, present an appropriate unavailable state rather than storing stale video data.
 - API failures, invalid identifiers, rate limits, and unavailable content must be handled gracefully with user-facing error messages.

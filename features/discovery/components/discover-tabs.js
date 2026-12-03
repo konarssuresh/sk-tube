@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const tabs = [
   { href: "/search/videos", label: "Videos" },
   { href: "/search/channels", label: "Channels" },
+  { href: "/search/paste", label: "Paste & Play" },
 ];
 
 export function DiscoverTabs({ className }) {
@@ -29,7 +30,7 @@ export function DiscoverTabs({ className }) {
             key={tab.href}
             href={tab.href}
             className={cn(
-              "inline-flex min-h-9 flex-1 items-center justify-center rounded-lg px-3 text-sm font-semibold no-underline transition-colors sm:flex-none",
+              "inline-flex min-h-9 flex-1 items-center justify-center rounded-lg px-2 text-center text-sm font-semibold no-underline transition-colors sm:flex-none sm:px-3",
               isActive
                 ? "bg-surface-raised text-foreground"
                 : "text-muted hover:text-foreground",

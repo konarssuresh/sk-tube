@@ -17,6 +17,8 @@ export function SearchVideoPlaybackPage({
   appOrigin,
   backHref,
   backLabel,
+  eyebrow = "From Discover",
+  summary,
 }) {
   const durationLabel = formatVideoDuration(
     parseIso8601Duration(video.duration),
@@ -50,7 +52,7 @@ export function SearchVideoPlaybackPage({
       <div className="mt-[22px] flex flex-col items-start justify-between gap-[18px] px-5 sm:flex-row sm:px-0">
         <div className="min-w-0">
           <p className="text-xs font-bold tracking-[0.08em] text-muted uppercase">
-            From Discover
+            {eyebrow}
             {channelTitle ? ` · ${channelTitle}` : ""}
             {publishedLabel ? ` · ${publishedLabel}` : ""}
           </p>
@@ -58,9 +60,13 @@ export function SearchVideoPlaybackPage({
             {video.title}
           </h1>
           <p className="mt-1.5 text-sm text-muted">
-            {durationLabel ? `${durationLabel} · ` : ""}
-            This channel is not in your library. You can still watch this
-            eligible result in SKTube.
+            {summary ?? (
+              <>
+                {durationLabel ? `${durationLabel} · ` : ""}
+                This channel is not in your library. You can still watch this
+                eligible result in SKTube.
+              </>
+            )}
           </p>
         </div>
 
