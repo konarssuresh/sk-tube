@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Compass, Library, SearchX } from "lucide-react";
 
@@ -8,15 +8,18 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { useChannels } from "@/features/channels/hooks/use-channels";
-import { FeedFiltersDesktop } from "@/features/feed/components/feed-filters";
+import { FeedFiltersSheet } from "@/features/feed/components/feed-filters-sheet";
+import { useApplyFeedPreferences } from "@/features/feed/hooks/use-apply-feed-preferences";
 import { useHomeFeed } from "@/features/feed/hooks/use-home-feed";
+import { DATE_PRESETS, DURATION_PRESETS } from "@/features/feed/utils";
 import { useFeedStore } from "@/stores/feed-store";
 import { VideoFeedGrid } from "@/features/videos/components/video-feed-grid";
 import { VideoFeedSentinel } from "@/features/videos/components/video-feed-sentinel";
 import { VideoFeedSkeletonRow } from "@/features/videos/components/video-feed-skeleton-row";
 
 export function FeedResults() {
-  const resetFilters = useFeedStore((state) => state.resetFilters);
+  const { mutateAsync, isPending: isClearing } = useApplyFeedPreferences();
+  const [clearError, setClearError] = useState(null);
   const { channels, isLoading: channelsLoading } = useChannels();
   const {
     videos,
@@ -29,6 +32,25 @@ export function FeedResults() {
     hasNextPage,
     isFetchingNextPage,
   } = useHomeFeed();
+
+  const handleClearFilters = useCallback(async () => {
+    setClearError(null);
+
+    try {
+      const saved = await mutateAsync({
+        channelIds: null,
+        datePreset: DATE_PRESETS.all,
+        durationPreset: DURATION_PRESETS.any,
+      });
+      useFeedStore.getState().applySavedPreferences(saved);
+    } catch (clearFailure) {
+      setClearError(
+        clearFailure instanceof Error
+          ? clearFailure.message
+          : "Could not clear filters.",
+      );
+    }
+  }, [mutateAsync]);
 
   const handleLoadMore = useCallback(() => {
     if (!hasNextPage || isFetchingNextPage) {
@@ -67,7 +89,7 @@ export function FeedResults() {
 
   return (
     <div className="space-y-8">
-      <FeedFiltersDesktop channels={channels} />
+      <FeedFiltersSheet channels={channels} />
 
       {isLoading ? (
         <VideoFeedSkeletonRow label="Loading your feed" />
@@ -88,9 +110,21 @@ export function FeedResults() {
           title="No videos match these filters"
           description="Try broader channel, date, or duration filters."
           action={
-            <Button type="button" variant="outline" onClick={resetFilters}>
-              Clear filters
-            </Button>
+            <div className="flex flex-col items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleClearFilters}
+                disabled={isClearing}
+              >
+                {isClearing ? "Clearing..." : "Clear filters"}
+              </Button>
+              {clearError ? (
+                <p className="text-sm text-[#ffafb4]" role="alert">
+                  {clearError}
+                </p>
+              ) : null}
+            </div>
           }
         />
       ) : null}

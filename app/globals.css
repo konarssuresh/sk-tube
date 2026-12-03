@@ -62,6 +62,7 @@
       #2b1724 0,
       transparent 31rem
     );
+    background-repeat: no-repeat;
     min-height: 100vh;
   }
 

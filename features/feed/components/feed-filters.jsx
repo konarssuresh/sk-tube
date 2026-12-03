@@ -2,7 +2,6 @@
 
 import { Label } from "@/components/ui/label";
 import { DATE_PRESETS, DURATION_PRESETS } from "@/features/feed/utils";
-import { useFeedStore } from "@/stores/feed-store";
 
 const DATE_OPTIONS = [
   { value: DATE_PRESETS.all, label: "All time" },
@@ -41,17 +40,19 @@ function FilterSelect({ id, label, value, onChange, options }) {
   );
 }
 
-export function ChannelMultiSelect({ channels, className }) {
-  const selectedChannelIds = useFeedStore((state) => state.selectedChannelIds);
-  const setSelectedChannelIds = useFeedStore(
-    (state) => state.setSelectedChannelIds,
-  );
-
+export function ChannelMultiSelect({
+  channels,
+  className,
+  selectedChannelIds,
+  onSelectedChannelIdsChange,
+}) {
   const selectedSet = new Set(selectedChannelIds ?? []);
   const allSelected = !selectedChannelIds || selectedChannelIds.length === 0;
 
   function toggleChannel(channelId) {
-    const next = new Set(selectedChannelIds ?? channels.map((channel) => channel.id));
+    const next = new Set(
+      selectedChannelIds ?? channels.map((channel) => channel.id),
+    );
 
     if (next.has(channelId)) {
       next.delete(channelId);
@@ -60,15 +61,15 @@ export function ChannelMultiSelect({ channels, className }) {
     }
 
     if (next.size === 0 || next.size === channels.length) {
-      setSelectedChannelIds(null);
+      onSelectedChannelIdsChange(null);
       return;
     }
 
-    setSelectedChannelIds(Array.from(next));
+    onSelectedChannelIdsChange(Array.from(next));
   }
 
   function selectAll() {
-    setSelectedChannelIds(null);
+    onSelectedChannelIdsChange(null);
   }
 
   return (
@@ -76,7 +77,7 @@ export function ChannelMultiSelect({ channels, className }) {
       <Label className="mb-2 block text-[13px] font-bold text-[#d1d1d8]">
         Channels
       </Label>
-      <div className="rounded-[11px] border border-border bg-[#0c0c12] p-3">
+      <div className="max-h-56 overflow-y-auto rounded-[11px] border border-border bg-[#0c0c12] p-3">
         <label className="flex items-center gap-2 py-1 text-sm">
           <input
             type="checkbox"
@@ -105,39 +106,40 @@ export function ChannelMultiSelect({ channels, className }) {
   );
 }
 
-export function FeedFilterFields({ channels, className }) {
-  const datePreset = useFeedStore((state) => state.datePreset);
-  const durationPreset = useFeedStore((state) => state.durationPreset);
-  const setDatePreset = useFeedStore((state) => state.setDatePreset);
-  const setDurationPreset = useFeedStore((state) => state.setDurationPreset);
-
+export function FeedFilterFields({
+  channels,
+  className,
+  selectedChannelIds,
+  datePreset,
+  durationPreset,
+  onSelectedChannelIdsChange,
+  onDatePresetChange,
+  onDurationPresetChange,
+}) {
   return (
     <div className={className}>
-      <ChannelMultiSelect channels={channels} className="mb-4" />
+      <ChannelMultiSelect
+        channels={channels}
+        className="mb-4"
+        selectedChannelIds={selectedChannelIds}
+        onSelectedChannelIdsChange={onSelectedChannelIdsChange}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <FilterSelect
           id="feed-date-filter"
           label="Published"
           value={datePreset}
-          onChange={setDatePreset}
+          onChange={onDatePresetChange}
           options={DATE_OPTIONS}
         />
         <FilterSelect
           id="feed-duration-filter"
           label="Duration"
           value={durationPreset}
-          onChange={setDurationPreset}
+          onChange={onDurationPresetChange}
           options={DURATION_OPTIONS}
         />
       </div>
-    </div>
-  );
-}
-
-export function FeedFiltersDesktop({ channels }) {
-  return (
-    <div className="hidden lg:block">
-      <FeedFilterFields channels={channels} />
     </div>
   );
 }

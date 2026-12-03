@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { DATE_PRESETS, DURATION_PRESETS } from "@/features/feed/utils";
 import { fromZodError } from "@/lib/errors";
 
 export const feedCursorSchema = z
@@ -26,6 +27,28 @@ export const visitStartedAtSchema = z
   .string()
   .trim()
   .datetime({ offset: true });
+
+const savedChannelIdSchema = z
+  .string()
+  .trim()
+  .regex(/^[a-fA-F0-9]{24}$/, "Invalid channel id.");
+
+export const feedPreferencesSchema = z.object({
+  channelIds: z.array(savedChannelIdSchema).nullable().optional(),
+  datePreset: z.enum([
+    DATE_PRESETS.all,
+    DATE_PRESETS.today,
+    DATE_PRESETS.week,
+    DATE_PRESETS.month,
+    DATE_PRESETS.quarter,
+  ]),
+  durationPreset: z.enum([
+    DURATION_PRESETS.any,
+    DURATION_PRESETS.short,
+    DURATION_PRESETS.medium,
+    DURATION_PRESETS.long,
+  ]),
+});
 
 export function parseFeedCursor(input) {
   if (input === undefined || input === null || input === "") {
@@ -108,4 +131,22 @@ export function parseVisitStartedAt(input) {
   }
 
   return result.data;
+}
+
+export function parseFeedPreferences(input) {
+  const result = feedPreferencesSchema.safeParse(input);
+
+  if (!result.success) {
+    throw fromZodError(result.error);
+  }
+
+  const channelIds = result.data.channelIds?.length
+    ? [...new Set(result.data.channelIds)]
+    : null;
+
+  return {
+    channelIds,
+    datePreset: result.data.datePreset,
+    durationPreset: result.data.durationPreset,
+  };
 }

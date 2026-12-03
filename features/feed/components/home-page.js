@@ -4,11 +4,11 @@ import { useEffect, useRef } from "react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { ProtectedNav } from "@/components/shared/protected-nav";
-import { FeedFiltersSheet } from "@/features/feed/components/feed-filters-sheet";
 import { FeedResults } from "@/features/feed/components/feed-results";
 import { useFeedVisitMutation } from "@/features/feed/hooks/use-feed-visit";
-import { useChannels } from "@/features/channels/hooks/use-channels";
 import { LogoutButton } from "@/features/auth/components/logout-button";
+import { defaultFeedPreferences } from "@/features/feed/preferences";
+import { useFeedStore } from "@/stores/feed-store";
 
 function sendVisitUpdate(visitStartedAtMs) {
   const payload = JSON.stringify({
@@ -25,10 +25,17 @@ function sendVisitUpdate(visitStartedAtMs) {
   });
 }
 
-export function HomePage({ userName }) {
+export function HomePage({ userName, feedPreferences }) {
+  const seededPreferences = useRef(null);
+
+  if (seededPreferences.current == null) {
+    const nextPreferences = feedPreferences ?? defaultFeedPreferences();
+    seededPreferences.current = nextPreferences;
+    useFeedStore.getState().applySavedPreferences(nextPreferences);
+  }
+
   const visitStartedAtRef = useRef(0);
   const visitRecordedRef = useRef(false);
-  const { channels } = useChannels();
   const { mutate: recordVisit } = useFeedVisitMutation();
 
   useEffect(() => {
@@ -72,10 +79,6 @@ export function HomePage({ userName }) {
         }
         action={<LogoutButton />}
       />
-
-      {channels.length > 0 ? (
-        <FeedFiltersSheet channels={channels} className="mb-8" />
-      ) : null}
 
       <p className="mb-8 text-[13px] text-subtle lg:hidden">
         Long-form videos only · Shorts, livestreams, unavailable videos, and

@@ -33,6 +33,26 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    feedPreferences: {
+      type: new mongoose.Schema(
+        {
+          channelIds: {
+            type: [String],
+            default: undefined,
+          },
+          datePreset: {
+            type: String,
+            enum: ["all", "today", "week", "month", "quarter"],
+          },
+          durationPreset: {
+            type: String,
+            enum: ["any", "short", "medium", "long"],
+          },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+    },
   },
   {
     timestamps: true,

@@ -10,10 +10,10 @@ export const useFeedStore = create((set) => ({
   setSelectedChannelIds: (selectedChannelIds) => set({ selectedChannelIds }),
   setDatePreset: (datePreset) => set({ datePreset }),
   setDurationPreset: (durationPreset) => set({ durationPreset }),
-  resetFilters: () =>
+  applySavedPreferences: (preferences) =>
     set({
-      selectedChannelIds: null,
-      datePreset: DATE_PRESETS.all,
-      durationPreset: DURATION_PRESETS.any,
+      selectedChannelIds: preferences?.channelIds ?? null,
+      datePreset: preferences?.datePreset ?? DATE_PRESETS.all,
+      durationPreset: preferences?.durationPreset ?? DURATION_PRESETS.any,
     }),
 }));

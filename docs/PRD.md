@@ -316,6 +316,8 @@ SKTube adds a protected Home feed that aggregates the latest eligible uploads ac
 - **Duration:** preset ranges — Any, Under 10 minutes, 10–30 minutes, Over 30 minutes. Filters apply server-side using parsed ISO 8601 duration after eligibility filtering.
 - Changing any filter resets pagination and fetches a fresh first page.
 - Filters must remain usable on mobile, including touch-friendly controls.
+- On every screen size, filters stay behind a Filters button and open in a dialog. The dialog is a draft: the feed changes only when the user confirms Apply. Dismissing the dialog leaves the current feed unchanged.
+- Save the confirmed channel, published-date, and duration choices on the user as a Home preference and restore them on the next visit. “All channels”, including a selection of every current saved channel, is stored as all channels so a channel added later is included. A partial selection does not include a channel added later. A removed channel is dropped from the saved selection; if none of the saved channel ids remain, the preference falls back to all channels.
 
 #### New since last visit
 
@@ -332,7 +334,7 @@ SKTube adds a protected Home feed that aggregates the latest eligible uploads ac
 
 #### Data and API constraints
 
-- Do not persist video metadata, feed results, or filter state in MongoDB beyond `feedLastVisitedAt`.
+- Do not persist video metadata or feed results in MongoDB. Persist only `feedLastVisitedAt` and the user’s saved Home filter preference.
 - Aggregate feed pages server-side from the user’s saved channels and their uploads playlists.
 - Use an opaque cursor for infinite scrolling across the merged multi-channel result set.
 - API keys and raw YouTube responses must not reach the browser.

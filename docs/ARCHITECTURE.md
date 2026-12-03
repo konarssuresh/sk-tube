@@ -119,7 +119,8 @@ app/
 │       └── [channelId]/videos/route.js
 │   ├── feed/
 │       ├── videos/route.js
-│       └── visit/route.js
+│       ├── visit/route.js
+│       └── preferences/route.js
 │   └── search/
 │       ├── videos/route.js
 │       └── channels/route.js
@@ -216,6 +217,7 @@ Optional fields:
 - `googleId`: optional stable Google subject identifier, unique when present
 - `googleLinkedAt`: optional timestamp
 - `feedLastVisitedAt`: optional timestamp of the user’s previous Home feed visit; used only for “new since last visit” markers
+- `feedPreferences`: optional saved Home filter. `channelIds` is an array of saved-channel document ids, omitted when the preference is all channels. `datePreset` is `all`, `today`, `week`, `month`, or `quarter`. `durationPreset` is `any`, `short`, `medium`, or `long`. The timezone offset is not stored.
 - Mongoose `createdAt` and `updatedAt`
 
 Rules:
@@ -383,6 +385,7 @@ Use Route Handlers for authentication and data accessed by client-side React Que
 - `GET /api/channels/[channelId]/videos?cursor=`: current eligible YouTube videos for one saved channel.
 - `GET /api/feed/videos?cursor=&channelIds=&publishedAfter=&minDurationSeconds=&maxDurationSeconds=`: authenticated merged Home feed across the user’s saved channels.
 - `PATCH /api/feed/visit`: authenticated update of the user’s `feedLastVisitedAt` timestamp when leaving Home.
+- `PATCH /api/feed/preferences`: authenticated update of the user’s saved Home filter preference. `channelIds` must be `null` or a subset of the user’s saved-channel ids. Selecting every saved channel is stored as all channels.
 - `GET /api/search/videos?q=`: authenticated public-video search (one `search.list` call per request).
 - `GET /api/search/channels?q=`: authenticated public-channel search (one `search.list` call per request).
 
@@ -437,9 +440,9 @@ For the authenticated user’s Home feed:
 6. Merge eligible videos, sort by `publishedAt` descending, and return up to 50 results plus the next cursor.
 7. Continue through underlying YouTube pages until the page is filled or every selected channel is exhausted.
 
-Home-feed cursors must not grant access to another user’s channels because saved-channel ownership is verified before any cursor state is used. Do not persist feed pages, merged results, or filter selections in MongoDB.
+Home-feed cursors must not grant access to another user’s channels because saved-channel ownership is verified before any cursor state is used. Do not persist feed pages or merged results in MongoDB. The saved Home filter preference on the User model is the only filter state that is stored.
 
-`feedLastVisitedAt` on the User model is the only Home-feed persistence allowed in v1.2. Update it when the user leaves Home, using the visit-start timestamp recorded on page entry. Videos with `publishedAt` strictly after that stored timestamp show a “New” marker; when unset, show no new markers.
+`feedLastVisitedAt` on the User model records the previous Home visit. Update it when the user leaves Home, using the visit-start timestamp recorded on page entry. Videos with `publishedAt` strictly after that stored timestamp show a “New” marker; when unset, show no new markers. `feedPreferences` is loaded with the Home page and written only when the user confirms Apply, or when they explicitly clear filters. Dismissing the filter dialog does not write it.
 
 Feed playback routes through the existing saved-channel video page for the video’s owning channel.
 
